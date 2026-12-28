@@ -25,7 +25,7 @@ jobs:
         run: |
           git config user.name cadran-bot
           git config user.email cadran-bot@users.noreply.github.com
-          git add posts
+          git add -A
           if [ -f state.json ]; then git add state.json; fi
           git diff --cached --quiet || (git commit -m "Carrousel du jour" && git push)
       - name: Envoyer dans Notion
@@ -33,7 +33,7 @@ jobs:
       - name: Noter ce qui a été envoyé
         if: always()
         run: |
-          git add posts
+          git add -A
           git diff --cached --quiet || (git commit -m "Envoyé dans Notion" && git push)
       - name: Veille du jour
         run: python -m cadran.bot watch

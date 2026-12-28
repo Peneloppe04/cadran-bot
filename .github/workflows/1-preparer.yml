@@ -1,0 +1,49 @@
+name: 1 - Préparer le post du jour
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 10:17 à Abidjan (GMT)
+  workflow_dispatch:
+permissions: { contents: write, issues: write }
+concurrency: { group: cadran, cancel-in-progress: false }
+env:
+  NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+  NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+jobs:
+  preparer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Retenir vos corrections
+        run: python -m cadran.bot learn
+      - name: Construire le carrousel
+        run: python -m cadran.bot prepare
+      - name: Enregistrer le carrousel
+        run: |
+          git config user.name cadran-bot
+          git config user.email cadran-bot@users.noreply.github.com
+          git add posts
+          if [ -f state.json ]; then git add state.json; fi
+          git diff --cached --quiet || (git commit -m "Carrousel du jour" && git push)
+      - name: Envoyer dans Notion
+        run: python -m cadran.bot deliver
+      - name: Noter ce qui a été envoyé
+        if: always()
+        run: |
+          git add posts
+          git diff --cached --quiet || (git commit -m "Envoyé dans Notion" && git push)
+      - name: Veille du jour
+        run: python -m cadran.bot watch
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        continue-on-error: true
+      - name: Sites en panne
+        run: python -m cadran.bot alert
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - name: Prévenir en cas de panne
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Le bot CADRAN a échoué" --body "@${{ github.repository_owner }} détails : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

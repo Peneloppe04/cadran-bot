@@ -1,0 +1,35 @@
+name: 3 - Essayer l'IA gratuite
+# Le modèle tourne sur la machine de GitHub : ni compte, ni clé, ni coût. Rien n'est publié.
+on: { workflow_dispatch: }
+permissions: { contents: read, issues: write }
+env:
+  MODELE: Ministral-3-8B-Instruct-2512-Q4_K_M.gguf
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - id: cache
+        uses: actions/cache@v4
+        with: { path: modele, key: "${{ env.MODELE }}" }
+      - name: Télécharger le modèle (5 Go, une seule fois)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p modele
+          curl -fL --retry 3 -o "modele/$MODELE" "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/resolve/main/$MODELE"
+      - name: Démarrer le modèle
+        run: |
+          docker run -d --name ia -p 127.0.0.1:8080:8080 -v "$PWD/modele:/m:ro" ghcr.io/ggml-org/llama.cpp:server@sha256:997afcc08f53e946733e60c3677171103c47cd0d588b68375f30eca3978a5647 \
+            -m "/m/$MODELE" -c 8192 -t "$(nproc)" --host 0.0.0.0 --port 8080
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health && exit 0; sleep 5; done
+          docker logs ia | tail -40; exit 1
+      - run: python -m cadran.ia
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh issue create --title "L'essai de l'IA a échoué" --body "@${{ github.repository_owner }} détails : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

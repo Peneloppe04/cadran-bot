@@ -1,0 +1,16 @@
+name: Écrire un post
+description: Votre commentaire, le bot fait les slides
+title: "Post : "
+labels: []
+body:
+  - type: markdown
+    attributes: { value: "Écrivez comme vous parlez. Puis envoyez et ajoutez l’étiquette `ecrire`. Le bot prépare les 4 slides et les envoie dans Notion avec le statut Prêt." }
+  - { type: input, id: marque, attributes: { label: Marque }, validations: { required: true } }
+  - { type: input, id: source, attributes: { label: Source, description: "L’article qui donne l’information" } }
+  - { type: input, id: page, attributes: { label: Page officielle de la marque, description: "Le bot y prend les grandes photos. Jamais la page d’un média." } }
+  - { type: textarea, id: photos, attributes: { label: Photos officielles, description: "Facultatif : 3 adresses d’images de la marque, 1500 pixels minimum, une par ligne" } }
+  - { type: input, id: prix, attributes: { label: Prix officiel, description: "Facultatif, vérifié sur le site de la marque. Le bot ajoute les FCFA.", placeholder: "4500 USD" } }
+  - { type: input, id: couverture, attributes: { label: Couverture, description: "Titre (40 caractères) | Phrase (70)", placeholder: "Tudor change de taille | La marque écoute enfin les petits poignets" }, validations: { required: true } }
+  - { type: textarea, id: faits, attributes: { label: Les faits, description: "Titre | Commentaire (160 caractères)" }, validations: { required: true } }
+  - { type: textarea, id: detail, attributes: { label: Gros plan, description: "Titre | Commentaire (160 caractères)" }, validations: { required: true } }
+  - { type: textarea, id: abidjan, attributes: { label: Vu d’Abidjan, description: "Titre | Votre avis (160 caractères)" }, validations: { required: true } }

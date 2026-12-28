@@ -1,0 +1,6 @@
+{
+ "_mode_d_emploi": "Vos phrases passent avant celles du bot. Premier mot = condition : gmt, meteorite, aventurine, chronographe, plongee, limite, manuel, automatique, quartz, titane, bronze, cuir, saphir, calibre, eau200, eau100, eau30, ou vide pour toutes les montres. Titre : 42 caractères maximum. Texte : 160 maximum. Format : accroches = [condition, phrase] ; details et abidjan = [condition, titre, texte].",
+ "accroches": [],
+ "details": [],
+ "abidjan": []
+}
